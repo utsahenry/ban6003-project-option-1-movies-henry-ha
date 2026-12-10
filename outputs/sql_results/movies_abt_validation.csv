@@ -1,2 +1,2 @@
-abt_rows,unique_movie_ids,duplicate_movie_ids,target_not_defined_rows
-9082,9082,0,7782
+abt_rows,unique_movie_ids,duplicate_movie_ids,unique_tmdb_ids,target_defined_rows,target_not_defined_rows
+9082,9082,0,9082,1300,7782

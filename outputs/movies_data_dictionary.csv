@@ -1,34 +1,32 @@
 column_name,data_type,description,source,transformation_or_derivation,notes_or_concerns
-movieId,int64,MovieLens primary key.,movies_metadata.csv,Retained from source data.,Must be unique.
-tmdbId,int64,TMDB join key.,movies_metadata.csv,Retained from source data.,Must be unique.
-imdb_id,str,Imdb id.,movies_metadata.csv,Retained from source data.,
-title,str,Title.,movies_metadata.csv,Retained from source data.,
-original_title,str,Original title.,movies_metadata.csv,Retained from source data.,
-original_language,str,Original language.,movies_metadata.csv,Retained from source data.,
-release_date,datetime64[us],Release date.,movies_metadata.csv,Retained from source data.,
-runtime,float64,Runtime.,movies_metadata.csv,Retained from source data.,
-budget,float64,Reported budget.,movies_metadata.csv,Retained from source data.,Zero treated as missing-like.
-revenue,float64,Reported revenue.,movies_metadata.csv,Retained from source data.,Post-release; zero treated as missing-like.
-popularity,float64,Popularity.,movies_metadata.csv,Retained from source data.,
-vote_average,float64,Vote average.,movies_metadata.csv,Retained from source data.,
-vote_count,float64,Vote count.,movies_metadata.csv,Retained from source data.,
-genres,str,Genres.,movies_metadata.csv,Retained from source data.,
-production_companies,str,Production companies.,movies_metadata.csv,Retained from source data.,
-production_countries,str,Production countries.,movies_metadata.csv,Retained from source data.,
-adult,bool,Adult.,movies_metadata.csv,Retained from source data.,
-status,str,Status.,movies_metadata.csv,Retained from source data.,
-genres_list,str,Pipe-delimited genres.,movies_metadata.csv,Retained from source data.,Parsed from genres.
-primary_genre,str,First listed genre.,movies_metadata.csv,Retained from source data.,"Simple convention, not a ranking."
-release_year,int64,Release year.,movies_metadata.csv,Retained from source data.,
-user_rating_mean,float64,Mean rating by movieId.,ratings.csv,Retained from source data.,Observed post-release ratings.
-user_rating_count,float64,Rating-event count by movieId.,ratings.csv,Retained from source data.,Defines target eligibility.
-distinct_user_count,float64,Distinct users by movieId.,ratings.csv,Retained from source data.,Aggregated from ratings.
-user_rating_std,float64,Rating standard deviation by movieId.,ratings.csv,Retained from source data.,May be missing for sparse ratings.
-first_rating_date,datetime64[us],First rating date by movieId.,ratings.csv,Retained from source data.,Post-release information.
-last_rating_date,datetime64[us],Last rating date by movieId.,ratings.csv,Retained from source data.,Post-release information.
-director,str,Curated director.,credits_curated.csv,Retained from source data.,Left-joined on tmdbId; may be missing.
-top_cast,str,Pipe-delimited top cast.,credits_curated.csv,Retained from source data.,Left-joined on tmdbId; may be missing.
-keywords_list,str,Pipe-delimited keywords.,keywords_curated.csv,Retained from source data.,Left-joined on tmdbId; may be missing.
-revenue_observed,Int64,Revenue availability flag.,movies_metadata.csv,Retained from source data.,1 when cleaned revenue is present.
-rating_target_eligible,bool,At least 20 ratings flag.,ratings.csv,Retained from source data.,Defines valid target rows.
-high_user_rating,Int64,Mean rating >= 3.75 flag.,ratings.csv,Retained from source data.,Missing when fewer than 20 ratings are observed.
+movieId,int64,MovieLens movie ID; primary key of the ABT.,movies_metadata.csv,Retained from source data.,Key. Unique and complete.
+tmdbId,int64,TMDB movie ID; join key for credits and keywords.,movies_metadata.csv,Retained from source data.,Key. Unique and complete.
+imdb_id,str,IMDb movie ID.,movies_metadata.csv,Retained from source data.,Key (reference only).
+title,str,Movie title.,movies_metadata.csv,Retained from source data.,Descriptive. Repeated titles are different films (imdb_id unique).
+original_title,str,Title in the original language.,movies_metadata.csv,Retained from source data.,Descriptive.
+original_language,str,ISO language code of the original release.,movies_metadata.csv,Retained from source data.,Descriptive. 42 codes; grouped into language_group.
+release_date,datetime64[us],Release date.,movies_metadata.csv,Converted from text to date.,Descriptive.
+runtime,float64,Running time in minutes.,movies_metadata.csv,Values <= 0 set to missing.,"Model feature (pre-release). Mini-series up to 1,140 minutes kept."
+budget,float64,Reported production budget in USD.,movies_metadata.csv,"Values <= 0 or < $1,000 set to missing.",Pre-release; used through budget_log10. About half missing.
+revenue,float64,Reported box-office revenue in USD.,movies_metadata.csv,"Values <= 0 or < $1,000 set to missing.",Post-release (excluded from model).
+popularity,float64,TMDB popularity score.,movies_metadata.csv,Retained from source data.,Post-release (excluded from model).
+vote_average,float64,Average TMDB user vote (0-10).,movies_metadata.csv,Retained from source data.,Post-release (excluded from model).
+vote_count,float64,Number of TMDB user votes.,movies_metadata.csv,Retained from source data.,Post-release (excluded from model).
+status,str,Release status.,movies_metadata.csv,Retained from source data.,Descriptive. 21 movies not 'Released'; none is in the model.
+genres_list,str,Pipe-delimited list of genres.,movies_metadata.csv,Retained from source data.,Descriptive. Missing for 35 movies.
+primary_genre,str,First listed genre.,movies_metadata.csv,Missing set to 'Unknown'.,"Model feature (pre-release). First-listed convention, not a ranking."
+release_year,int64,Year of release.,movies_metadata.csv,Retained from source data.,Model feature (pre-release).
+language_group,str,"'en' if the original language is English, otherwise 'other'.",movies_metadata.csv,Derived from original_language.,Model feature (pre-release).
+budget_log10,float64,Base-10 logarithm of the cleaned budget.,movies_metadata.csv,Derived: log10(budget).,Model feature (pre-release). Missing when budget is missing; imputed in the model pipeline.
+user_rating_mean,float64,Average MovieLens rating of the movie.,ratings.csv,Aggregated: mean(rating) by movieId.,Post-release (excluded from model). Defines the target.
+user_rating_count,float64,Number of MovieLens rating events.,ratings.csv,Aggregated: count by movieId.,Post-release (excluded from model). Defines target eligibility.
+distinct_user_count,float64,Number of distinct users who rated the movie.,ratings.csv,Aggregated: nunique(userId) by movieId.,Post-release (excluded from model).
+user_rating_std,float64,Standard deviation of the movie's ratings.,ratings.csv,Aggregated: std(rating) by movieId.,Post-release (excluded from model). Missing when only one rating.
+first_rating_date,datetime64[us],Date of the first rating.,ratings.csv,Aggregated: min(rating_datetime) by movieId.,Post-release (excluded from model).
+last_rating_date,datetime64[us],Date of the most recent rating.,ratings.csv,Aggregated: max(rating_datetime) by movieId.,Post-release (excluded from model).
+director,str,Curated director name.,credits_curated.csv,LEFT JOIN on tmdbId.,Descriptive. Missing for 0.3% of movies.
+top_cast,str,Pipe-delimited top cast names.,credits_curated.csv,LEFT JOIN on tmdbId.,Descriptive. Missing for 1.0% of movies.
+keywords_list,str,Pipe-delimited curated keywords.,keywords_curated.csv,LEFT JOIN on tmdbId.,Descriptive. Missing for 8.4% of movies.
+revenue_observed,Int64,"1 if cleaned revenue is present, otherwise 0.",movies_metadata.csv,Derived from revenue.,Post-release (excluded from model).
+rating_target_eligible,bool,True if the movie has at least 20 rating events.,ratings.csv,Derived: user_rating_count >= 20.,Target eligibility. Defines which rows enter the model.
+high_user_rating,Int64,"1 if user_rating_mean >= 3.75, 0 otherwise.",ratings.csv,Derived; missing unless rating_target_eligible.,"Target. Defined for 1,300 movies."

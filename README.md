@@ -1,83 +1,40 @@
-# BAN 6003 Final Project Option 1: Movies and Audience Ratings
+# Predicting High Audience Ratings for Movies Before Release
 
-**BAN 6003: Data Management and Analytics Integration**  
-**Final Project GitHub Template**
+BAN 6003: Data Management and Analytics Integration - Final Project (Option 1: Movies)
+Henry Ha - Fall 2026
 
-This repository contains the project starter notebook, curated data files, environment files, and output folders for the Movies final project option.
+## Business question
 
-Detailed project instructions, milestone requirements, due dates, rubric, report guide, and presentation guide are provided in Canvas/LMS.
-
-## Start Here
-
-Open:
-
-```bash
-notebooks/movies_project_starter.ipynb
-```
-
-The notebook includes starter sections for:
-
-- loading the data
-- basic data profiling
-- Milestone 1
-- Milestone 2
-- Milestone 3
-- final interpretation, ethics, and recommendations
-
-The starter notebook is not a finished project. Replace placeholders, add your own code, explain your decisions, and build your own final report.
+A streaming platform's content acquisition and marketing teams want to know which movies audiences are likely to rate highly. Using only information available around a movie's release (release year, runtime, budget, primary genre and language), can we classify whether a movie will receive a high average user rating (at least 3.75 stars from at least 20 ratings)?
 
 ## Data
 
-The curated CSV files are in:
+Course-curated subset of *The Movies Dataset* (TMDB movie metadata) and the linked MovieLens user ratings, in `data/`:
 
-```bash
-data/
-```
+| File | One row represents | Key |
+|---|---|---|
+| `movies_metadata.csv` | One movie | `movieId` (also `tmdbId`) |
+| `ratings.csv` | One user's rating of one movie | `userId` + `movieId` |
+| `links.csv` | One MovieLens–IMDb–TMDB ID mapping | `movieId` |
+| `credits_curated.csv` | Director and top cast of one movie | `tmdbId` |
+| `keywords_curated.csv` | Curated keywords of one movie | `tmdbId` |
 
-This option uses movie metadata, user ratings, links, credits, and keywords. A common final ABT is one row per movie.
+See `data/README.md` for join guidance.
 
-Important: `ratings.csv` is rating-event-level, not movie-level. Aggregate ratings by `movieId` before merging ratings into a movie-level ABT.
+## How to run
 
-See `data/README.md` for row meaning, expected keys, and join guidance for each file.
+1. Install packages: `python -m pip install -r requirements.txt`
+2. Open `notebooks/movies_project_starter.ipynb` and choose **Restart & Run All**.
+3. The notebook saves `outputs/movies_final_abt.csv`, `outputs/movies_data_dictionary.csv` and the model results in `outputs/`.
 
-## Working Environment
+The PostgreSQL (Neon) steps use a private connection string in `.env`, which is not committed. Without `.env`, the notebook displays the saved query results from `outputs/sql_results/` instead, so it still runs from top to bottom.
 
-Recommended path:
+## Files
 
-1. Create your own repository from this template.
-2. Open the repository in GitHub Codespaces.
-3. Wait for dependencies to install automatically.
-4. Open the starter notebook.
-5. Run cells from top to bottom.
-
-Local path:
-
-```bash
-conda activate base
-python -m pip install -r requirements.txt
-code .
-```
-
-## Expected Repository Organization
-
-Use the existing folders:
-
-- `notebooks/`: your project notebook
-- `data/`: provided data files
-- `outputs/`: final ABT, data dictionary, model metrics, or exported outputs
-- `reports/`: HTML report or other final report files
-
-## Final Submission
-
-Submit your GitHub repository link through Canvas.
-
-Your final repository should include:
-
-- final notebook `.ipynb`
-- HTML report exported from the notebook
-- final ABT, if required
-- data dictionary
-- model metrics or structured analysis outputs
-- presentation or recording, according to Canvas instructions
-
-If your repository is private, make sure the instructor has access before submitting the link.
+- `notebooks/movies_project_starter.ipynb` - final report notebook
+- `outputs/movies_final_abt.csv` - final ABT (one row per movie; 9,082 rows, 31 columns)
+- `outputs/movies_data_dictionary.csv` - one row per ABT column
+- `outputs/movies_model_metrics.csv` - test-set metrics for the baseline and logistic regression models
+- `outputs/movies_model_confusion_matrix.csv` - confusion matrices for the same models
+- `outputs/sql_results/` - saved PostgreSQL validation results
+- `reports/movies_project_starter.html` - optional HTML copy of the notebook

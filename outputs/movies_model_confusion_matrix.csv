@@ -3,7 +3,11 @@ Majority-class baseline,0,0,158
 Majority-class baseline,0,1,0
 Majority-class baseline,1,0,102
 Majority-class baseline,1,1,0
-Logistic regression,0,0,128
-Logistic regression,0,1,30
-Logistic regression,1,0,55
-Logistic regression,1,1,47
+Logistic regression (initial features),0,0,128
+Logistic regression (initial features),0,1,30
+Logistic regression (initial features),1,0,55
+Logistic regression (initial features),1,1,47
+Logistic regression (final features),0,0,127
+Logistic regression (final features),0,1,31
+Logistic regression (final features),1,0,51
+Logistic regression (final features),1,1,51
